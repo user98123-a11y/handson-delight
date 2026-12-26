@@ -811,9 +811,9 @@ public final class PotBehavior implements StationBehavior {
             brothAmount = brothAmount(items, meal);
         }
         int shownBrothAmount = brothAmount;
-        view.node("broth").ifPresent(node -> node.showLiquid(
-                state.getTank(CookingPotStation.BROTH).amount() > 0 ? null : HandsOnDelight.id("broth"),
-                shownBrothAmount / 100.0F));
+        // This station always contains broth. Name it explicitly even after the tank delta arrives: null would defer
+        // the liquid look entirely to the mirrored TankContents, which can be briefly empty while its amount is already known.
+        view.node("broth").ifPresent(node -> node.showLiquid(HandsOnDelight.id("broth"), shownBrothAmount / 100.0F));
         view.node("served").ifPresent(node -> node.setEnabled(!state.getItem(CookingPotStation.SERVED_SLOT).isEmpty()));
         preview = meal.isEmpty() ? cooked(view, items) : meal;
         view.node("preview").ifPresent(node -> {
