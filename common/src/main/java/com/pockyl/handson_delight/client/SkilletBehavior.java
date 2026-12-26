@@ -482,8 +482,10 @@ public final class SkilletBehavior implements StationBehavior {
             steps.removeAll(due);
             due.forEach(step -> step.run().run());
         }
-        // Exactly while the block's own pan is left out of the world: the two swap in one frame.
-        boolean copy = view.isBlockHidden();
+        // The station session is the authoritative signal that the skillet scene is active. On NeoForge,
+        // the chunk mesh can lag the session by several frames; waiting for isBlockHidden() kept the
+        // original Farmer's Delight model visible while this scene's pan (and its toss animation) stayed hidden.
+        boolean copy = view.isInUse();
         if (copy != inUse) {
             inUse = copy;
             showCopy(view, copy);
