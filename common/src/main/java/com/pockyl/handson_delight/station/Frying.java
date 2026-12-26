@@ -65,7 +65,7 @@ public final class Frying {
         return turnedAt;
     }
 
-    void byHand(UUID cook) {
+    public void byHand(UUID cook) {
         byHand = true;
         if (cook != null) {
             this.cook = cook;
