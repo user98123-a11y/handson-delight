@@ -29,7 +29,19 @@ jobs:
       - name: Build NeoForge mod
         run: bash ./gradlew --no-daemon :neoforge:build
       - name: Launch dedicated server to audit common mixins
-        run: timeout 360s bash -c '(sleep 90; echo stop) | bash ./gradlew --no-daemon :neoforge:runServer'
+        shell: bash
+        run: |
+          set +e
+          timeout 90s bash ./gradlew --no-daemon :neoforge:runServer --console=plain > server-smoke.log 2>&1
+          server_status=$?
+          set -e
+          cat server-smoke.log
+          if grep -q 'Done (' server-smoke.log; then
+            echo 'Dedicated server reached the ready state; smoke test passed.'
+          else
+            echo 'Dedicated server did not reach the ready state.'
+            exit "${server_status:-1}"
+          fi
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
