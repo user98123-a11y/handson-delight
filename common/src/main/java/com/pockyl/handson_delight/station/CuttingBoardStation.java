@@ -167,7 +167,11 @@ public final class CuttingBoardStation {
         // whose processStoredItemUsingTool method performs the cut. The station remains available with an empty
         // hand, or when the held item is not a valid tool for the item on the board.
         ItemStack held = player.getMainHandItem();
-        if (Cutting.findWith(player.level(), board.handson$stored(), held).isPresent()) {
+        // Any item used as a cutting tool must reach Farmer's Delight's native block-entity
+        // interaction. The station's recipe book is for choosing a cut, not a substitute for
+        // the knife action; checking only the current stored item can fail when recipe lookup
+        // order or an addon recipe differs between the client and server.
+        if (Cutting.isTool(player.level(), held)) {
             return false;
         }
         return true;
