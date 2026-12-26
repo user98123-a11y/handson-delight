@@ -29,6 +29,7 @@ import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
+import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
@@ -720,17 +721,18 @@ public final class PotBehavior implements StationBehavior {
     private void refresh(StationView view, boolean quiet) {
         StationState state = view.state();
         ItemStack[] items = state.getItems(CookingPotStation.INGREDIENTS);
-        boolean[] fromBlockEntity = new boolean[slots];
-        // The block entity is the authoritative inventory on NeoForge. If its client mirror has arrived before
-        // Diegesis' slot delta, use it as a visual fallback rather than leaving a populated pot looking empty.
+        // The block entity is the authoritative inventory on NeoForge. A scene slot is rendered by
+        // Diegesis from StationState.getItem(), not from NodeView.visual(). When the BE mirror arrives
+        // before the station's slot delta, copy the real stack into the client state itself so the
+        // slot renderer has something to draw.
         KitchenPot blockPot = KitchenPot.of(view.level().getBlockEntity(view.pos()));
         if (blockPot != null) {
             for (int i = 0; i < Math.min(slots, blockPot.handson$slots()); i++) {
                 if (items[i].isEmpty()) {
                     ItemStack actual = blockPot.handson$getItem(i);
                     if (!actual.isEmpty()) {
+                        state.setItem(SlotRef.of(CookingPotStation.INGREDIENTS, i), actual.copy());
                         items[i] = actual.copy();
-                        fromBlockEntity[i] = true;
                     }
                 }
             }
@@ -799,12 +801,7 @@ public final class PotBehavior implements StationBehavior {
             view.node(ITEM_NODES[i]).ifPresent(node -> {
                 node.setEnabled(there);
                 node.setVisible(there);
-                // A scene slot already draws its synchronized inventory stack. Override its visual only
-                // when this item came from NeoForge's mirrored block-entity inventory, not Diegesis.
-                // Replacing every slot visual here bypasses Diegesis' native slot renderer.
-                if (fromBlockEntity[index] && there) {
-                    node.setVisual(Visual.ofItem(shown[index].getItem()).withAnchor(ITEM_MIDDLE));
-                }
+
             });
         }
         // A pot always has water, even before its first ingredient. If the client has not received the tank delta yet,
