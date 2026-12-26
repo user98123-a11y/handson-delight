@@ -84,7 +84,7 @@ public final class Cutting {
                 RecipeType<?> cuttingType = FarmersDelightContent.CUTTING.get();
                 for (RecipeHolder<?> holder : recipes.values()) {
                     if (holder.value().getType() == cuttingType && holder.value() instanceof CuttingBoardRecipe cutting
-                            && !cutting.getInput().isEmpty()) {
+                            && !RecipeParts.ingredients(cutting).isEmpty() && !RecipeParts.ingredients(cutting).getFirst().isEmpty()) {
                         everything.add(cutting);
                         ids.put(cutting, holder.id().identifier());
                     }
