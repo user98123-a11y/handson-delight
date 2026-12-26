@@ -67,8 +67,8 @@ dependencies {
     // NeoForge mods are published in Mojang names: they run in the development environment as they are, mixins included.
     implementation "curse.maven:farmers-delight-neoforged-1782500:10519164"
     implementation "curse.maven:diegesis-1790227:10468077"
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
     // Miner's Delight's copper pot is a station when that mod is there: mixins into it, compiled against it only.
     compileOnly "maven.modrinth:miners-delight:${miners_delight_version}"
