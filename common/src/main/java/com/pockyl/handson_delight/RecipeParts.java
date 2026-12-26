@@ -108,8 +108,8 @@ public final class RecipeParts {
      */
     public static List<Ingredient> ingredients(Recipe<?> recipe) {
         return switch (recipe) {
-            case CookingPotRecipe cooking -> cooking.input();
-            case CuttingBoardRecipe cutting -> List.of(cutting.getInput());
+            case CookingPotRecipe cooking -> ingredientsOf(cooking);
+            case CuttingBoardRecipe cutting -> ingredientsOf(cutting);
             case SingleItemRecipe single -> List.of(single.input());
             case ShapedRecipe shaped -> shaped.getIngredients().stream().flatMap(Optional::stream).toList();
             case ShapelessRecipe shapeless -> ((ShapelessRecipeAccessor) shapeless).handson$ingredients();
@@ -124,8 +124,8 @@ public final class RecipeParts {
      */
     public static ItemStack result(Recipe<?> recipe) {
         ItemStackTemplate result = switch (recipe) {
-            case CookingPotRecipe cooking -> cooking.result();
-            case CuttingBoardRecipe cutting -> cutting.getResults().isEmpty() ? null : cutting.getResults().getFirst();
+            case CookingPotRecipe cooking -> cookingResult(cooking);
+            case CuttingBoardRecipe cutting -> results(cutting).isEmpty() ? null : results(cutting).getFirst();
             case SingleItemRecipe single -> ((SingleItemRecipeAccessor) single).handson$result();
             case ShapedRecipe shaped -> ((ShapedRecipeAccessor) shaped).handson$result();
             case ShapelessRecipe shapeless -> ((ShapelessRecipeAccessor) shapeless).handson$result();
@@ -157,7 +157,19 @@ public final class RecipeParts {
 
     /** What a cutting recipe gives, each result as a stack, before its chances are rolled (as {@code getResults} gave them). */
     public static List<ItemStack> results(CuttingBoardRecipe recipe) {
-        return recipe.getResults().stream().map(ItemStackTemplate::create).toList();
+        Object raw = invoke(recipe, "getResults");
+        if (raw instanceof List<?> values) {
+            List<ItemStack> stacks = new ArrayList<>();
+            for (Object value : values) {
+                if (value instanceof ItemStack stack) {
+                    stacks.add(stack.copy());
+                } else if (value instanceof ItemStackTemplate template) {
+                    stacks.add(template.create());
+                }
+            }
+            return List.copyOf(stacks);
+        }
+        return List.of();
     }
 
     /**
@@ -165,8 +177,58 @@ public final class RecipeParts {
      * empty for none.
      */
     public static ItemStack container(CookingPotRecipe recipe) {
-        ItemStackTemplate container = recipe.container();
-        return container == null ? ItemStack.EMPTY : container.create();
+        Object value = invoke(recipe, "getOutputContainer");
+        if (value instanceof ItemStack stack) {
+            return stack.copy();
+        }
+        value = invoke(recipe, "container");
+        if (value instanceof ItemStackTemplate template) {
+            return template.create();
+        }
+        if (value instanceof ItemStack stack) {
+            return stack.copy();
+        }
+        return ItemStack.EMPTY;
+    }
+
+
+    /**
+     * Farmer's Delight Refabricated exposes input()/result()/container() templates; its NeoForge 26.4 build exposes
+     * getIngredients()/assemble()/getOutputContainer() and ItemStacks. Keep this shared source compatible with both APIs.
+     */
+    private static List<Ingredient> ingredientsOf(Object recipe) {
+        Object value = invoke(recipe, "getIngredients");
+        if (value instanceof List<?> values) {
+            return values.stream().filter(Ingredient.class::isInstance).map(Ingredient.class::cast).toList();
+        }
+        value = invoke(recipe, "input");
+        if (value instanceof List<?> values) {
+            return values.stream().filter(Ingredient.class::isInstance).map(Ingredient.class::cast).toList();
+        }
+        if (value instanceof Ingredient ingredient) {
+            return List.of(ingredient);
+        }
+        return List.of();
+    }
+
+    private static ItemStack cookingResult(CookingPotRecipe recipe) {
+        Object value = invoke(recipe, "result");
+        if (value instanceof ItemStackTemplate template) {
+            return template.create();
+        }
+        if (value instanceof ItemStack stack) {
+            return stack.copy();
+        }
+        // NeoForge Farmer's Delight 1.3.4 assembles directly from its ItemStackTemplate output.
+        return recipe.assemble(null);
+    }
+
+    private static Object invoke(Object target, String methodName) {
+        try {
+            return target.getClass().getMethod(methodName).invoke(target);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     /** What stays of {@code item} in the grid when it is crafted with (a bucket of milk's bucket); null when nothing does. */
