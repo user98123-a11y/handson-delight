@@ -44,7 +44,7 @@ final class NeoForgeNetwork {
     static void send(ServerPlayer player) {
         if (player.connection != null && present(player)) {
             PacketDistributor.sendToPlayer(player, BoardDishes.payload());
-            PacketDistributor.sendToPlayer(player, KitchenRecipes.payload(player.serverLevel()));
+            PacketDistributor.sendToPlayer(player, KitchenRecipes.payload((net.minecraft.server.level.ServerLevel) player.level()));
         }
     }
 }
