@@ -44,6 +44,24 @@ jobs:
             echo 'Dedicated server did not reach the ready state.'
             exit "${server_status:-1}"
           fi
+      - name: Launch client to audit client mixins
+        shell: bash
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+          fi
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 150s xvfb-run -a bash ./gradlew --no-daemon :neoforge:runClient --console=plain > client-smoke.log 2>&1
+          client_status=$?
+          set -e
+          cat client-smoke.log
+          if grep -q 'Sound engine started' client-smoke.log && ! grep -Eqi 'MixinApplyError|InvalidInjectionException|Critical injection failure|InjectionError' client-smoke.log; then
+            echo 'NeoForge client reached the sound engine with client mixins applied; smoke test passed.'
+          else
+            echo 'NeoForge client did not reach the sound engine cleanly.'
+            exit "${client_status:-1}"
+          fi
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
