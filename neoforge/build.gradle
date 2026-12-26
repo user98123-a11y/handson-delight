@@ -60,6 +60,14 @@ repositories {
 
 // The inherited NeoForge adapter and addon integrations target the 1.21.1 API. Keep the first 26.4.1 port focused on
 // Farmer's Delight itself; the addon mixins and legacy game tests are reintroduced after their APIs are ported.
+// Common sources are shared by source directory, so apply the NeoForge-only exclusions to the compile task as well.
+tasks.named('compileJava', JavaCompile) {
+    exclude 'com/pockyl/handson_delight/gametest/**'
+    exclude 'com/pockyl/handson_delight/compat/emi/**'
+    exclude 'com/pockyl/handson_delight/mixin/UbesBakingMatMixin.java'
+    exclude 'com/pockyl/handson_delight/mixin/DecoratedBoardContentMixin.java'
+}
+
 sourceSets.main.java {
     exclude 'com/pockyl/handson_delight/gametest/**'
     exclude 'com/pockyl/handson_delight/neoforge/mixin/**'
