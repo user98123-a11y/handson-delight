@@ -188,8 +188,10 @@ public final class SkilletBehavior implements StationBehavior {
         shownUp = -1.0F;
         steps.clear();
         quiet = true;
-        inUse = false;
-        showCopy(view, false);
+        // A scene can be reconstructed after the server has already opened the station.
+        // Seed the replacement pan from the live session instead of hiding it until a later frame.
+        inUse = view.isInUse();
+        showCopy(view, inUse);
         view.node("book_open").ifPresent(node -> node.setPainter(book));
         view.node("oil").ifPresent(node -> node.setPainter(oil));
         refresh(view);
