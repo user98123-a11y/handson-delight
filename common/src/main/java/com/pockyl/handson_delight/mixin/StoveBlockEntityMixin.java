@@ -3,11 +3,11 @@ package com.pockyl.handson_delight.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -47,12 +47,12 @@ abstract class StoveBlockEntityMixin implements StoveTop {
     /** The time each piece takes. Farmer's Delight's 26.x port counts in {@code cookingTimesTotal} up to this. */
     @Shadow(remap = false)
     @Final
-    private int[] cookingTimes;
+    private int[] cookingProgress;
 
     /** How far each piece is. */
     @Shadow(remap = false)
     @Final
-    private int[] cookingTimesTotal;
+    private int[] cookingTime;
 
     @Unique
     private final Grill handson$grill = new Grill();
@@ -72,12 +72,12 @@ abstract class StoveBlockEntityMixin implements StoveTop {
 
     @Override
     public int[] handson$progress() {
-        return cookingTimesTotal;
+        return cookingProgress;
     }
 
     @Override
     public int[] handson$times() {
-        return cookingTimes;
+        return cookingTime;
     }
 
     @Override
@@ -107,26 +107,26 @@ abstract class StoveBlockEntityMixin implements StoveTop {
     }
 
     @Inject(method = "serverTick", at = @At("HEAD"), remap = false)
-    private static void handson$grillByHand(ServerLevel level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
+    private static void handson$grillByHand(Level level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
             CallbackInfo callback) {
         StoveCooking.tick(stove);
     }
 
     /** Farmer's Delight cooks what is due on the grill: the pieces the station finished come back to it, cooked by its own code. */
     @Inject(method = "serverTick", at = @At(value = "INVOKE", target = COOK), remap = false)
-    private static void handson$beforeCooking(ServerLevel level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
+    private static void handson$beforeCooking(Level level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
             CallbackInfo callback) {
         StoveCooking.beforeFarmersDelightCooks(stove);
     }
 
     @Inject(method = "serverTick", at = @At(value = "INVOKE", target = COOK, shift = At.Shift.AFTER), remap = false)
-    private static void handson$afterCooking(ServerLevel level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
+    private static void handson$afterCooking(Level level, BlockPos pos, BlockState state, AbstractStoveBlockEntity stove,
             CallbackInfo callback) {
         StoveCooking.afterFarmersDelightCooks(stove);
     }
 
     @Unique
-    private static final String COOK = "Lvectorwing/farmersdelight/common/block/entity/AbstractStoveBlockEntity;cookAndOutputItems(Lnet/minecraft/server/level/ServerLevel;)V";
+    private static final String COOK = "Lvectorwing/farmersdelight/common/block/entity/AbstractStoveBlockEntity;cookAndOutputItems()V";
 
     /** Food put on with Farmer's Delight's own right click is its to cook. */
     @Inject(method = "placeFood", at = @At("HEAD"), remap = false)
