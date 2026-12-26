@@ -5,7 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -203,7 +203,7 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     }
 
     @Inject(method = "cookingTick", at = @At("HEAD"))
-    private static void handson$seeWhoFeedsIt(ServerLevel level, BlockPos pos, BlockState state, CookingPotBlockEntity pot, CallbackInfo callback) {
+    private static void handson$seeWhoFeedsIt(Level level, BlockPos pos, BlockState state, CookingPotBlockEntity pot, CallbackInfo callback) {
         ((KitchenPot) pot).handson$cooking().watchFood(level.getGameTime());
     }
 
@@ -260,7 +260,7 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     @Inject(method = "cookingTick", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lvectorwing/farmersdelight/common/block/entity/"
             + "CookingPotBlockEntity;processCooking(Lnet/minecraft/world/item/crafting/RecipeHolder;"
             + "Lvectorwing/farmersdelight/common/block/entity/CookingPotBlockEntity;)Z"))
-    private static void handson$afterTheStep(ServerLevel level, BlockPos pos, BlockState state, CookingPotBlockEntity pot, CallbackInfo callback) {
+    private static void handson$afterTheStep(Level level, BlockPos pos, BlockState state, CookingPotBlockEntity pot, CallbackInfo callback) {
         ((KitchenPot) pot).handson$cooking().afterCooking();
     }
 }
