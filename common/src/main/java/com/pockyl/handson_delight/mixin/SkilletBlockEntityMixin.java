@@ -1,10 +1,9 @@
 package com.pockyl.handson_delight.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -45,7 +44,7 @@ abstract class SkilletBlockEntityMixin implements FryingPan {
     private boolean handson$cookingNow;
 
     @Shadow(remap = false)
-    private void cookAndOutputItems(ItemStack stack, Level level) {
+    private void cookAndOutputItems(ItemStack stack, ServerLevel level) {
         throw new AssertionError();
     }
 
@@ -81,21 +80,21 @@ abstract class SkilletBlockEntityMixin implements FryingPan {
     }
 
     @Inject(method = "cookAndOutputItems", at = @At("HEAD"), cancellable = true, remap = false)
-    private void handson$fryByHand(ItemStack stack, Level level, CallbackInfo callback) {
+    private void handson$fryByHand(ItemStack stack, ServerLevel level, CallbackInfo callback) {
         if (!handson$cookingNow && SkilletCooking.fry((SkilletBlockEntity) (Object) this, stack)) {
             callback.cancel();
         }
     }
 
     @Inject(method = "cookingTick", at = @At("HEAD"), remap = false)
-    private static void handson$startOverWhenEmpty(Level level, BlockPos pos, BlockState state, SkilletBlockEntity skillet,
+    private static void handson$startOverWhenEmpty(ServerLevel level, BlockPos pos, BlockState state, SkilletBlockEntity skillet,
             CallbackInfo callback) {
         SkilletCooking.check(skillet);
     }
 
     /** Food right-clicked into an empty skillet is Farmer's Delight's to cook. */
     @Inject(method = "addItemToCook", at = @At("HEAD"), remap = false)
-    private void handson$farmersDelightsWay(ItemStack stack, Player player, CallbackInfoReturnable<ItemStack> callback) {
+    private void handson$farmersDelightsWay(ItemStack stack, Player player, ServerLevel level, CallbackInfoReturnable<ItemStack> callback) {
         if (((SkilletBlockEntity) (Object) this).getStoredStack().isEmpty()) {
             handson$frying.farmersDelightsWay();
         }
