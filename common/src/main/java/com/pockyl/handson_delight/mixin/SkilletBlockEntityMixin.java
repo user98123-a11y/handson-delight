@@ -87,7 +87,7 @@ abstract class SkilletBlockEntityMixin implements FryingPan {
     }
 
     @Inject(method = "cookingTick", at = @At("HEAD"), remap = false)
-    private static void handson$startOverWhenEmpty(ServerLevel level, BlockPos pos, BlockState state, SkilletBlockEntity skillet,
+    private static void handson$startOverWhenEmpty(Level level, BlockPos pos, BlockState state, SkilletBlockEntity skillet,
             CallbackInfo callback) {
         SkilletCooking.check(skillet);
     }
