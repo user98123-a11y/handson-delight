@@ -10,10 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import org.spongepowered.asm.mixin.injection.Coerce;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
-import vectorwing.farmersdelight.common.block.entity.inventory.RecipeWrapper;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -225,24 +223,6 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     @Inject(method = "loadAdditional", at = @At("TAIL"), remap = true)
     private void handson$load(ValueInput input, CallbackInfo callback) {
         handson$cooking.load(input);
-    }
-
-    /** Farmer's Delight's lookup gives the last recipe while the food still makes it, else the one it found, remembered from then on. */
-    @Inject(method = "getMatchingRecipe", at = @At("RETURN"), cancellable = true)
-    @SuppressWarnings("unchecked")
-    private void handson$lastRecipeFirst(RecipeWrapper inventoryWrapper, ServerLevel level, CallbackInfoReturnable<Optional<RecipeHolder<CookingPotRecipe>>> callback) {
-        RecipeHolder<CookingPotRecipe> found = callback.getReturnValue().orElse(null);
-        Level level = handson$self().getLevel();
-        if (found == null || found.id().identifier().equals(handson$lastRecipe) || level == null) {
-            return;
-        }
-        RecipeHolder<?> last = handson$lastRecipe == null ? null : KitchenRecipes.byId(level, handson$lastRecipe).orElse(null);
-        if (last != null && last.value() instanceof CookingPotRecipe recipe
-                && Platform.INSTANCE.makes(level, recipe, KitchenPot.ingredients(this))) {
-            callback.setReturnValue(Optional.of((RecipeHolder<CookingPotRecipe>) last));
-            return;
-        }
-        handson$lastRecipe = found.id().identifier();
     }
 
     @Inject(method = "processCooking", at = @At("HEAD"), cancellable = true)
