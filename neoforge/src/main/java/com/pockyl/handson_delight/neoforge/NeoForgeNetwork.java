@@ -22,7 +22,7 @@ final class NeoForgeNetwork {
         registrar.playToClient(BoardDishes.Payload.TYPE, BoardDishes.Payload.CODEC, (payload, context) -> BoardDishes.receive(payload));
         // BoardDishes.NO_BOARD: a dedicated server always has it, to see which clients name it; a game client has it only with the
         // board's station off, and names it to any server (NoBoardRegisterMixin), so the host of a LAN game sees it too.
-        if (FMLEnvironment.dist.isDedicatedServer() || !HandsOnConfig.cuttingBoard()) {
+        if (FMLEnvironment.getDist().isDedicatedServer() || !HandsOnConfig.cuttingBoard()) {
             registrar.playToClient(BoardDishes.NoBoard.TYPE, BoardDishes.NoBoard.CODEC, (payload, context) -> {
             });
         }
