@@ -1,6 +1,7 @@
 package com.pockyl.handson_delight.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -199,7 +200,7 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     }
 
     @Inject(method = "playProcessingSound", at = @At("HEAD"), cancellable = true, remap = false)
-    private void handson$oneSoundForABatch(SoundEvent sound, ItemStack tool, ItemStack item, CallbackInfo callback) {
+    private void handson$oneSoundForABatch(Holder<SoundEvent> sound, ItemStack tool, ItemStack item, CallbackInfo callback) {
         if (CaughtDrops.isQuiet()) {
             callback.cancel();
         }
