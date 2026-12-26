@@ -86,8 +86,12 @@ public final class SkilletStation {
         Diegesis.register(TYPE);
     }
 
-    /** Sneaking keeps the skillet's own use: food in and out with a right click, cooked Farmer's Delight's way. */
+    /**
+     * Every ordinary use opens the Hands-On Delight station, including with food in hand. The scene's onOpen moves a valid
+     * ingredient into the pan; allowing the block's vanilla use here lets Farmer's Delight consume the click before the scene
+     * can take over, leaving its stationary renderer and cooking interaction in place.
+     */
     private static boolean opens(Player player, BlockPos pos, BlockState state) {
-        return !player.isSecondaryUseActive();
+        return true;
     }
 }
