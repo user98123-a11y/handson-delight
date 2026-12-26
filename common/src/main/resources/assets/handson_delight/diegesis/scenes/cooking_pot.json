@@ -79,6 +79,11 @@
     },
     {
       "id": "broth",
+      "pos": [
+        8,
+        0,
+        8
+      ],
       "pickable": false,
       "tank": {
         "tank": "broth",
