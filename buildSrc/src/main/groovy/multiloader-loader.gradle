@@ -26,7 +26,12 @@ tasks.named('compileJava', JavaCompile) {
 
 tasks.named('processResources', ProcessResources) {
     dependsOn(configurations.commonResources)
-    from(configurations.commonResources)
+    from(configurations.commonResources) {
+        // The NeoForge source set omits a pair of Fabric-only optional addon mixins; use its loader-specific config instead.
+        if (project.name == 'neoforge') {
+            exclude 'handson_delight.mixins.json'
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
