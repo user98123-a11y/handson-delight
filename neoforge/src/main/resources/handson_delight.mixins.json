@@ -1,0 +1,48 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.pockyl.handson_delight.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.pockyl.handson_delight.compat.OptionalMixins",
+  "mixins": [
+    "CookingPotStirringMixin",
+    "CookingPotServingMixin",
+    "ItemUtilsMixin",
+    "RecipeManagerMixin",
+    "CraftingMenuMixin",
+    "ResultSlotMixin",
+    "ServerRecipeBookMixin",
+    "CuttingBoardBlockEntityMixin",
+    "CuttingBoardBlockEntityAccessor",
+    "SkilletBlockEntityMixin",
+    "StoveBlockEntityMixin",
+    "StoveBlockMixin",
+    "PlayerListMixin",
+    "OvenMixin",
+    "VatMixin",
+    "VatUprightMixin",
+    "DecoratedBoardMixin",
+    "CfbOvenTopMixin",
+    "ShapedRecipeAccessor",
+    "ShapelessRecipeAccessor",
+    "SingleItemRecipeAccessor",
+    "RecipeManagerAccessor",
+    "RecipeMapAccessor"
+  ],
+  "client": [
+    "CookingPotBlockEntityMixin",
+    "CookingPotBlockMixin",
+    "SpriteContentsAccessor",
+    "StationRenderersMixin",
+    "StoveSmokeMixin",
+    "AddonStoveSmokeMixin",
+    "CampfireSmokeMixin",
+    "VatSparksMixin",
+    "GrillSmokeMixin",
+    "GrillSizzleMixin",
+    "CfbOvenToolsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
