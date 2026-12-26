@@ -8,6 +8,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import com.pockyl.handson_delight.HandsOnConfig;
+import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.assembly.BoardDishes;
 
 /** The one packet of the mod: the board's dishes, for recipe viewers. Either side may lack the mod; the channel tells. */
@@ -20,6 +21,7 @@ final class NeoForgeNetwork {
     static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION).optional();
         registrar.playToClient(BoardDishes.Payload.TYPE, BoardDishes.Payload.CODEC, (payload, context) -> BoardDishes.receive(payload));
+        registrar.playToClient(KitchenRecipes.Payload.TYPE, KitchenRecipes.Payload.CODEC, (payload, context) -> KitchenRecipes.receive(payload));
         // BoardDishes.NO_BOARD: a dedicated server always has it, to see which clients name it; a game client has it only with the
         // board's station off, and names it to any server (NoBoardRegisterMixin), so the host of a LAN game sees it too.
         if (FMLEnvironment.getDist().isDedicatedServer() || !HandsOnConfig.cuttingBoard()) {
@@ -42,6 +44,7 @@ final class NeoForgeNetwork {
     static void send(ServerPlayer player) {
         if (player.connection != null && present(player)) {
             PacketDistributor.sendToPlayer(player, BoardDishes.payload());
+            PacketDistributor.sendToPlayer(player, KitchenRecipes.payload(player.serverLevel()));
         }
     }
 }
