@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - neoforge-26.4.1-port
+      - neoforge-26.4.1-visual-fixes
   pull_request:
     branches:
       - neoforge-26.4.1-port
+      - neoforge-26.4.1-visual-fixes
   workflow_dispatch:
 
 concurrency:
