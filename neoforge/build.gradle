@@ -66,6 +66,7 @@ tasks.named('compileJava', JavaCompile) {
     exclude 'com/pockyl/handson_delight/compat/emi/**'
     exclude 'com/pockyl/handson_delight/mixin/UbesBakingMatMixin.java'
     exclude 'com/pockyl/handson_delight/mixin/DecoratedBoardContentMixin.java'
+    exclude 'com/pockyl/handson_delight/mixin/KegMixin.java'
 }
 
 sourceSets.main.java {
