@@ -49,7 +49,7 @@ abstract class StationRenderersMixin {
                 || blockEntity instanceof CookingPotBlockEntity || KitchenGrill.isGrill(blockEntity)
                 || KitchenBasin.isBasin(blockEntity) || blockEntity instanceof KitchenCuisine || blockEntity instanceof KitchenMat
                 || blockEntity instanceof KitchenBowl
-                || blockEntity instanceof KitchenBoard board && !(board.handson$isCarving() && board.handson$stored().isEmpty()) && !board.handson$rendersBoard();
+                || blockEntity instanceof KitchenBoard board && !board.handson$rendersBoard();
         if (drawnByScene && HandsOnDelightClient.isSceneDrawn(blockEntity.getBlockPos())) {
             callback.setReturnValue(null);
             return;
