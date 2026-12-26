@@ -1273,6 +1273,11 @@ public final class PotBehavior implements StationBehavior {
         boolean offering = view.node("mouth").map(NodeView::isHovered).orElse(false) || bowlOverSoup(view) || !offered.isEmpty();
         view.node("pot").ifPresent(pot -> pot.setOutlined(offering));
         view.node("broth").ifPresent(broth -> {
+            // Keep the liquid node live and its level tied to the interpolated client mirror every frame.
+            // This also repairs a scene rebuilt while the block entity and station-state updates arrive in either order.
+            broth.setEnabled(true);
+            broth.setVisible(true);
+            broth.showLiquid(HandsOnDelight.id("broth"), level);
             broth.setAgitation((!heated ? 0.0F : cooking ? 0.12F : 0.03F) * boil);
             // A pot starts to boil along its walls.
             broth.setEdgeBoil(Math.min(1.0F, (!heated ? 0.0F : cooking ? 0.9F : soup ? 0.55F : 0.3F) * boil));
