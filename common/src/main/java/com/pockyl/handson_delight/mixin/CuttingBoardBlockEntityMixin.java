@@ -27,6 +27,7 @@ import vectorwing.farmersdelight.common.block.entity.CuttingBoardBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 
 import com.pockyl.handson_delight.HandsOnDelight;
+import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.KitchenRecipes;
 import com.pockyl.handson_delight.platform.Platform;
 import com.pockyl.handson_delight.station.CaughtDrops;
@@ -128,7 +129,7 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     private void handson$cutAsPlanned(ItemStack tool, Player player, ServerLevel level,
             CallbackInfoReturnable<Optional<RecipeHolder<CuttingBoardRecipe>>> callback) {
         RecipeHolder<?> first = handson$cutFirst == null ? null : KitchenRecipes.byId(level, handson$cutFirst).orElse(null);
-        if (first != null && first.value() instanceof CuttingBoardRecipe recipe && recipe.getInput().test(handson$self().getStoredItem())
+        if (first != null && first.value() instanceof CuttingBoardRecipe recipe && RecipeParts.ingredients(recipe).getFirst().test(handson$self().getStoredItem())
                 && recipe.getTool().test(tool)) {
             callback.setReturnValue(Optional.of((RecipeHolder<CuttingBoardRecipe>) first));
         }
