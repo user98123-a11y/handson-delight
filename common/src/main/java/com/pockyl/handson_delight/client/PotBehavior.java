@@ -799,7 +799,7 @@ public final class PotBehavior implements StationBehavior {
             view.node(ITEM_NODES[i]).ifPresent(node -> {
                 node.setEnabled(there);
                 node.setVisible(there);
-                node.setVisual(fromBlockEntity[index] && there
+                node.setVisual(there
                         ? Visual.ofItem(shown[index].getItem()).withAnchor(ITEM_MIDDLE) : null);
             });
         }
