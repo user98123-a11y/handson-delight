@@ -58,6 +58,19 @@ repositories {
     }
 }
 
+// The inherited NeoForge adapter and addon integrations target the 1.21.1 API. Keep the first 26.4.1 port focused on
+// Farmer's Delight itself; the addon mixins and legacy game tests are reintroduced after their APIs are ported.
+sourceSets.main.java {
+    exclude 'com/pockyl/handson_delight/gametest/**'
+    exclude 'com/pockyl/handson_delight/neoforge/mixin/**'
+    exclude 'com/pockyl/handson_delight/neoforge/AddonMixins.java'
+    exclude 'com/pockyl/handson_delight/neoforge/EdVats.java'
+    exclude 'com/pockyl/handson_delight/neoforge/ExtraDelightBowls.java'
+    exclude 'com/pockyl/handson_delight/neoforge/SpellScrolls.java'
+    exclude 'com/pockyl/handson_delight/neoforge/YoukaiFluids.java'
+    exclude 'com/pockyl/handson_delight/neoforge/PotPack.java'
+}
+
 // Dependencies added to localRuntime are available in dev runs but are not published as dependencies.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
