@@ -22,6 +22,7 @@ import com.pockyl.handson_delight.mixin.ShapelessRecipeAccessor;
 import com.pockyl.handson_delight.mixin.SingleItemRecipeAccessor;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -123,7 +124,7 @@ public final class RecipeParts {
      * ({@link #ownResult}).
      */
     public static ItemStack result(Recipe<?> recipe) {
-        ItemStackTemplate result = switch (recipe) {
+        Object result = switch (recipe) {
             case CookingPotRecipe cooking -> cookingResult(cooking);
             case CuttingBoardRecipe cutting -> results(cutting).isEmpty() ? null : results(cutting).getFirst();
             case SingleItemRecipe single -> ((SingleItemRecipeAccessor) single).handson$result();
@@ -131,7 +132,11 @@ public final class RecipeParts {
             case ShapelessRecipe shapeless -> ((ShapelessRecipeAccessor) shapeless).handson$result();
             default -> null;
         };
-        return result != null ? result.create() : ownResult(recipe);
+        return switch (result) {
+            case ItemStack stack -> stack.copy();
+            case ItemStackTemplate template -> template.create();
+            case null, default -> ownResult(recipe);
+        };
     }
 
     /**
