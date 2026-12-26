@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -154,7 +155,21 @@ public final class CuttingBoardStation {
      * board: it comes out by a click, or by itself for what comes to be cut.
      */
     public static boolean opens(Player player, BlockPos pos, BlockState state) {
-        // No board of ours: a version of the addon its station does not fit, which keeps its own use.
-        return !player.isSecondaryUseActive() && KitchenBoard.of(player.level().getBlockEntity(pos)) != null;
+        // Sneaking keeps Farmer's Delight's own use (sticking a tool into the board or taking it out).
+        if (player.isSecondaryUseActive()) {
+            return false;
+        }
+        KitchenBoard board = KitchenBoard.of(player.level().getBlockEntity(pos));
+        if (board == null) {
+            return false;
+        }
+        // Do not swallow Farmer's Delight's native knife-on-board interaction: it must reach the block entity,
+        // whose processStoredItemUsingTool method performs the cut. The station remains available with an empty
+        // hand, or when the held item is not a valid tool for the item on the board.
+        ItemStack held = player.getMainHandItem();
+        if (Cutting.findWith(player.level(), board.handson$stored(), held).isPresent()) {
+            return false;
+        }
+        return true;
     }
 }
