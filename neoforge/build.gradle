@@ -70,8 +70,8 @@ configurations {
 
 dependencies {
     // NeoForge mods are published in Mojang names: they run in the development environment as they are, mixins included.
-    implementation "maven.modrinth:farmers-delight:${farmers_delight_version}"
-    implementation "com.pockyl.diegesis:neoforge:${diegesis_version}"
+    implementation "curse.maven:farmers-delight-neoforged-1782500:10519164"
+    implementation "curse.maven:diegesis-1790227:10468077"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
