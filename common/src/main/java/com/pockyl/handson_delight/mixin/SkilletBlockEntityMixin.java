@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 
+import com.pockyl.diegesis.api.Diegesis;
+import com.pockyl.handson_delight.HandsOnConfig;
 import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.station.Frying;
 import com.pockyl.handson_delight.station.FryingPan;
@@ -92,10 +95,19 @@ abstract class SkilletBlockEntityMixin implements FryingPan {
         SkilletCooking.check(skillet);
     }
 
-    /** Food right-clicked into an empty skillet is Farmer's Delight's to cook. */
+    /**
+     * Farmer's Delight can consume the skillet click before Diegesis' client-side use hook sees it. When its normal
+     * insertion path reaches the server, open the station here as a fallback and switch this batch to Hands-On frying.
+     * The item is still inserted by Farmer's Delight, so the station's bound pan slot sees the authoritative stack;
+     * the scene then supplies the toss interaction and animation. If the client lacks Diegesis, keep vanilla cooking.
+     */
     @Inject(method = "addItemToCook", at = @At("HEAD"), remap = false)
-    private void handson$farmersDelightsWay(ItemStack stack, Player player, ServerLevel level, CallbackInfoReturnable<ItemStack> callback) {
-        if (((SkilletBlockEntity) (Object) this).getStoredStack().isEmpty()) {
+    private void handson$openStationForFarmersDelightUse(ItemStack stack, Player player, ServerLevel level,
+            CallbackInfoReturnable<ItemStack> callback) {
+        if (HandsOnConfig.skillet() && player instanceof ServerPlayer serverPlayer
+                && Diegesis.open(serverPlayer, ((SkilletBlockEntity) (Object) this).getBlockPos())) {
+            handson$frying.byHand(player.getUUID());
+        } else if (((SkilletBlockEntity) (Object) this).getStoredStack().isEmpty()) {
             handson$frying.farmersDelightsWay();
         }
     }
