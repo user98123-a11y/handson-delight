@@ -799,8 +799,12 @@ public final class PotBehavior implements StationBehavior {
             view.node(ITEM_NODES[i]).ifPresent(node -> {
                 node.setEnabled(there);
                 node.setVisible(there);
-                node.setVisual(there
-                        ? Visual.ofItem(shown[index].getItem()).withAnchor(ITEM_MIDDLE) : null);
+                // A scene slot already draws its synchronized inventory stack. Override its visual only
+                // when this item came from NeoForge's mirrored block-entity inventory, not Diegesis.
+                // Replacing every slot visual here bypasses Diegesis' native slot renderer.
+                if (fromBlockEntity[index] && there) {
+                    node.setVisual(Visual.ofItem(shown[index].getItem()).withAnchor(ITEM_MIDDLE));
+                }
             });
         }
         // A pot always has water, even before its first ingredient. If the client has not received the tank delta yet,
