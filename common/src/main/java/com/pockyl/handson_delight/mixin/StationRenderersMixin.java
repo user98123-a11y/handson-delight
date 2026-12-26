@@ -68,7 +68,9 @@ abstract class StationRenderersMixin {
                 || KitchenBasin.isBasin(blockEntity) || blockEntity instanceof KitchenCuisine || blockEntity instanceof KitchenMat
                 || blockEntity instanceof KitchenBowl
                 || blockEntity instanceof KitchenBoard board && !board.handson$rendersBoard();
-        if (drawnByScene && HandsOnDelightClient.isSceneDrawn(blockEntity.getBlockPos())) {
+        if (drawnByScene && (HandsOnDelightClient.isSceneDrawn(blockEntity.getBlockPos())
+                // A focused station is already authoritative before the scene renderer's distance test catches up.
+                || blockEntity instanceof SkilletBlockEntity && HandsOnDelightClient.isStationInUse(blockEntity.getBlockPos()))) {
             return true;
         }
         if (blockEntity instanceof KitchenKeg && HandsOnDelightClient.isSceneDrawn(blockEntity.getBlockPos())
