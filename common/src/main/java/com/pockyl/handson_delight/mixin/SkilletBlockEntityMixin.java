@@ -94,7 +94,7 @@ abstract class SkilletBlockEntityMixin implements FryingPan {
 
     /** Food right-clicked into an empty skillet is Farmer's Delight's to cook. */
     @Inject(method = "addItemToCook", at = @At("HEAD"), remap = false)
-    private void handson$farmersDelightsWay(ItemStack stack, Player player, Level level, CallbackInfoReturnable<ItemStack> callback) {
+    private void handson$farmersDelightsWay(ItemStack stack, Player player, CallbackInfoReturnable<ItemStack> callback) {
         if (((SkilletBlockEntity) (Object) this).getStoredStack().isEmpty()) {
             handson$frying.farmersDelightsWay();
         }
