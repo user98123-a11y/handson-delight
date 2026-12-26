@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -126,8 +125,12 @@ abstract class CuttingBoardBlockEntityMixin implements KitchenBoard {
     /** The recipe set by the station is the one made while the item and the tool fit it; else Farmer's Delight's own lookup. */
     @Inject(method = "getMatchingRecipe", at = @At("HEAD"), cancellable = true, remap = false)
     @SuppressWarnings("unchecked")
-    private void handson$cutAsPlanned(ItemStack tool, Player player, ServerLevel level,
+    private void handson$cutAsPlanned(ItemStack tool, Player player,
             CallbackInfoReturnable<Optional<RecipeHolder<CuttingBoardRecipe>>> callback) {
+        Level level = handson$self().getLevel();
+        if (level == null) {
+            return;
+        }
         RecipeHolder<?> first = handson$cutFirst == null ? null : KitchenRecipes.byId(level, handson$cutFirst).orElse(null);
         if (first != null && first.value() instanceof CuttingBoardRecipe recipe && RecipeParts.ingredients(recipe).getFirst().test(handson$self().getStoredItem())
                 && recipe.getTool().test(tool)) {
