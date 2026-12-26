@@ -9,6 +9,10 @@ on:
       - neoforge-26.4.1-port
   workflow_dispatch:
 
+concurrency:
+  group: neoforge-26.4.1-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
