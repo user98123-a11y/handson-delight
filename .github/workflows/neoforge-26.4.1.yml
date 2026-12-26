@@ -29,7 +29,7 @@ jobs:
       - name: Build NeoForge mod
         run: bash ./gradlew --no-daemon :neoforge:build
       - name: Launch dedicated server to audit common mixins
-        run: timeout 360s bash -c '(sleep 90; echo stop) | ./gradlew --no-daemon :neoforge:runServer'
+        run: timeout 360s bash -c '(sleep 90; echo stop) | bash ./gradlew --no-daemon :neoforge:runServer'
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
