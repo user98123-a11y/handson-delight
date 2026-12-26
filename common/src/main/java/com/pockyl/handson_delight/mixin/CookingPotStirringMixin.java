@@ -13,6 +13,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
+import vectorwing.farmersdelight.common.block.entity.inventory.RecipeWrapper;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -229,7 +230,7 @@ abstract class CookingPotStirringMixin implements KitchenPot {
     /** Farmer's Delight's lookup gives the last recipe while the food still makes it, else the one it found, remembered from then on. */
     @Inject(method = "getMatchingRecipe", at = @At("RETURN"), cancellable = true)
     @SuppressWarnings("unchecked")
-    private void handson$lastRecipeFirst(@Coerce Object inventoryWrapper, CallbackInfoReturnable<Optional<RecipeHolder<CookingPotRecipe>>> callback) {
+    private void handson$lastRecipeFirst(RecipeWrapper inventoryWrapper, ServerLevel level, CallbackInfoReturnable<Optional<RecipeHolder<CookingPotRecipe>>> callback) {
         RecipeHolder<CookingPotRecipe> found = callback.getReturnValue().orElse(null);
         Level level = handson$self().getLevel();
         if (found == null || found.id().identifier().equals(handson$lastRecipe) || level == null) {
