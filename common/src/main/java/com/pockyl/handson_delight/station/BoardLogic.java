@@ -486,7 +486,7 @@ public final class BoardLogic implements StationLogic {
      * stack. Food of another kind on the board stays and keeps its own cut.
      */
     private void pickCut(StationContext station, Player player, CuttingBoardRecipe recipe, boolean all) {
-        Ingredient food = recipe.getInput();
+        Ingredient food = RecipeParts.ingredients(recipe).getFirst();
         if (board.handson$stored().isEmpty() && layers(station.state()).isEmpty()) {
             Inventory inventory = player.getInventory();
             for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
