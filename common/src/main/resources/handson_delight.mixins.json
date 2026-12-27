@@ -31,6 +31,7 @@
     "RecipeMapAccessor"
   ],
   "client": [
+    "SkilletChunkRenderMixin",
     "CookingPotBlockEntityMixin",
     "CookingPotBlockMixin",
     "SpriteContentsAccessor",

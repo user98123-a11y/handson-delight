@@ -818,9 +818,10 @@ public final class BoardBehavior implements StationBehavior {
         return cuts;
     }
 
-    /** A knife carved into the board is Farmer's Delight's to draw. */
+    /** A tool is carved into the board only while the board has no food stored on it. */
     private static boolean carved(StationView view) {
-        return view.level().getBlockEntity(view.pos()) instanceof KitchenBoard board && board.handson$isCarving();
+        return view.level().getBlockEntity(view.pos()) instanceof KitchenBoard board
+                && board.handson$isCarving() && board.handson$stored().isEmpty();
     }
 
     private void drawItem(StationView view) {

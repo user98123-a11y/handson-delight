@@ -188,8 +188,11 @@ public final class SkilletBehavior implements StationBehavior {
         shownUp = -1.0F;
         steps.clear();
         quiet = true;
-        inUse = false;
-        showCopy(view, false);
+        // A scene can be reconstructed after the server has already opened the station.
+        // Seed the replacement pan from the live session instead of hiding it until a later frame.
+        inUse = view.isInUse();
+        SkilletSceneVisibility.update(view.level(), view.pos(), inUse);
+        showCopy(view, inUse);
         view.node("book_open").ifPresent(node -> node.setPainter(book));
         view.node("oil").ifPresent(node -> node.setPainter(oil));
         refresh(view);
@@ -213,6 +216,7 @@ public final class SkilletBehavior implements StationBehavior {
 
     @Override
     public void onClose(StationView view) {
+        SkilletSceneVisibility.update(view.level(), view.pos(), false);
         book.shut(view);
         pressedAt = Float.NaN;
     }
@@ -482,8 +486,11 @@ public final class SkilletBehavior implements StationBehavior {
             steps.removeAll(due);
             due.forEach(step -> step.run().run());
         }
-        // Exactly while the block's own pan is left out of the world: the two swap in one frame.
-        boolean copy = view.isBlockHidden();
+        // The station session is the authoritative signal that the skillet scene is active. On NeoForge,
+        // the chunk mesh can lag the session by several frames; waiting for isBlockHidden() kept the
+        // original Farmer's Delight model visible while this scene's pan (and its toss animation) stayed hidden.
+        boolean copy = view.isInUse();
+        SkilletSceneVisibility.update(view.level(), view.pos(), copy);
         if (copy != inUse) {
             inUse = copy;
             showCopy(view, copy);

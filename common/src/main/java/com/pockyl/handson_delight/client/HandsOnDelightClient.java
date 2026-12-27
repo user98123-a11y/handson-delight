@@ -151,6 +151,11 @@ public final class HandsOnDelightClient {
         return DiegesisClient.isSceneDrawn(pos);
     }
 
+    /** Whether a live station session is running at this block, even before its scene enters the draw range. */
+    public static boolean isStationInUse(BlockPos pos) {
+        return DiegesisClient.station(pos).map(StationView::isInUse).orElse(false);
+    }
+
     /** Whether the station at {@code pos} leaves its block out of the world now, its scene showing it instead. */
     public static boolean isBlockHidden(BlockPos pos) {
         return DiegesisClient.station(pos).map(StationView::isBlockHidden).orElse(false);

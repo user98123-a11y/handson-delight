@@ -29,9 +29,11 @@ import com.pockyl.diegesis.api.client.StationBehavior;
 import com.pockyl.diegesis.api.client.StationView;
 import com.pockyl.diegesis.api.event.SceneEvent;
 import com.pockyl.diegesis.api.scene.Visual;
+import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
 import com.pockyl.handson_delight.Clamp;
 import com.pockyl.handson_delight.FarmersDelightContent;
+import com.pockyl.handson_delight.HandsOnDelight;
 import com.pockyl.handson_delight.RecipeParts;
 import com.pockyl.handson_delight.platform.Platform;
 import com.pockyl.handson_delight.station.CookingPotStation;
@@ -73,6 +75,10 @@ public final class PotBehavior implements StationBehavior {
 
     /** Arrays are as long as the biggest pot needs; a pot uses its own {@link Shape#slots} of them. */
     private static final int SLOTS = CookingPotStation.SLOTS;
+    private static final int BROTH_BASE = 58;
+    private static final int BROTH_PER_STACK = 6;
+    private static final int SOUP_BASE = 74;
+    private static final int SOUP_PER_SERVING = 5;
     private static final String[] ITEM_NODES = nodes("item_");
     private static final String[] MELT_NODES = nodes("melt_");
     /** A press on the spoon shorter than this is a click: the spoon stays in the hand, stirring as the mouse goes, until the next click. */
@@ -715,6 +721,22 @@ public final class PotBehavior implements StationBehavior {
     private void refresh(StationView view, boolean quiet) {
         StationState state = view.state();
         ItemStack[] items = state.getItems(CookingPotStation.INGREDIENTS);
+        // The block entity is the authoritative inventory on NeoForge. A scene slot is rendered by
+        // Diegesis from StationState.getItem(), not from NodeView.visual(). When the BE mirror arrives
+        // before the station's slot delta, copy the real stack into the client state itself so the
+        // slot renderer has something to draw.
+        KitchenPot blockPot = KitchenPot.of(view.level().getBlockEntity(view.pos()));
+        if (blockPot != null) {
+            for (int i = 0; i < Math.min(slots, blockPot.handson$slots()); i++) {
+                if (items[i].isEmpty()) {
+                    ItemStack actual = blockPot.handson$getItem(i);
+                    if (!actual.isEmpty()) {
+                        state.setItem(SlotRef.of(CookingPotStation.INGREDIENTS, i), actual.copy());
+                        items[i] = actual.copy();
+                    }
+                }
+            }
+        }
         ItemStack meal = state.getItem(CookingPotStation.MEAL_SLOT);
         if (scroll != null) {
             scroll.refresh(view, quiet);
@@ -775,8 +797,27 @@ public final class PotBehavior implements StationBehavior {
         }
         for (int i = 0; i < slots; i++) {
             boolean there = !shown[i].isEmpty() && !(arriveAge[i] < 0.0F) && !sunk[i];
-            view.node(ITEM_NODES[i]).ifPresent(node -> node.setEnabled(there));
+            int index = i;
+            view.node(ITEM_NODES[i]).ifPresent(node -> {
+                node.setEnabled(there);
+                node.setVisible(there);
+
+            });
         }
+        // A pot always has water, even before its first ingredient. If the client has not received the tank delta yet,
+        // show the expected level from the mirrored inventory; null hands control back to the synchronized tank.
+        int brothAmount = state.getTank(CookingPotStation.BROTH).amount();
+        if (brothAmount <= 0) {
+            brothAmount = brothAmount(items, meal);
+        }
+        int shownBrothAmount = brothAmount;
+        // This station always contains broth. Name it explicitly even after the tank delta arrives: null would defer
+        // the liquid look entirely to the mirrored TankContents, which can be briefly empty while its amount is already known.
+        view.node("broth").ifPresent(node -> {
+            node.setVisible(true);
+            node.setLiquidColor(0xE0B0A070);
+            node.showLiquid(HandsOnDelight.id("broth"), shownBrothAmount / 100.0F);
+        });
         view.node("served").ifPresent(node -> node.setEnabled(!state.getItem(CookingPotStation.SERVED_SLOT).isEmpty()));
         preview = meal.isEmpty() ? cooked(view, items) : meal;
         view.node("preview").ifPresent(node -> {
@@ -792,6 +833,21 @@ public final class PotBehavior implements StationBehavior {
             brothKnown = false;
         }
         pieces(view, meal);
+    }
+
+    /** The same water/soup level as PotLogic, used only while the client's tank mirror is still empty. */
+    private static int brothAmount(ItemStack[] items, ItemStack meal) {
+        int stacks = 0;
+        for (ItemStack stack : items) {
+            if (!stack.isEmpty()) {
+                stacks++;
+            }
+        }
+        int amount = BROTH_BASE + BROTH_PER_STACK * stacks;
+        if (!meal.isEmpty()) {
+            amount = Math.max(amount, Math.min(100, SOUP_BASE + SOUP_PER_SERVING * meal.getCount()));
+        }
+        return Math.min(100, amount);
     }
 
     /** An item comes into the soup: rings, drops, a plop, and a hiss on a hot pot. */
@@ -1192,7 +1248,11 @@ public final class PotBehavior implements StationBehavior {
         boolean soup = !preview.isEmpty() || meal;
 
         turnToBlock(view);
-        level = Mth.lerp(Math.min(1.0F, dt * 3.0F), level, state.getTank(CookingPotStation.BROTH).amount() / 100.0F);
+        int brothAmount = state.getTank(CookingPotStation.BROTH).amount();
+        if (brothAmount <= 0) {
+            brothAmount = brothAmount(shown, state.getItem(CookingPotStation.MEAL_SLOT));
+        }
+        level = Mth.lerp(Math.min(1.0F, dt * 3.0F), level, brothAmount / 100.0F);
         // A gluttony scroll makes the pot boil harder.
         float boil = scroll == null ? 1.0F : scroll.boil();
         if (scroll != null) {
@@ -1217,6 +1277,11 @@ public final class PotBehavior implements StationBehavior {
         boolean offering = view.node("mouth").map(NodeView::isHovered).orElse(false) || bowlOverSoup(view) || !offered.isEmpty();
         view.node("pot").ifPresent(pot -> pot.setOutlined(offering));
         view.node("broth").ifPresent(broth -> {
+            // Keep the liquid node live and its level tied to the interpolated client mirror every frame.
+            // This also repairs a scene rebuilt while the block entity and station-state updates arrive in either order.
+            broth.setEnabled(true);
+            broth.setVisible(true);
+            broth.showLiquid(HandsOnDelight.id("broth"), level);
             broth.setAgitation((!heated ? 0.0F : cooking ? 0.12F : 0.03F) * boil);
             // A pot starts to boil along its walls.
             broth.setEdgeBoil(Math.min(1.0F, (!heated ? 0.0F : cooking ? 0.9F : soup ? 0.55F : 0.3F) * boil));
