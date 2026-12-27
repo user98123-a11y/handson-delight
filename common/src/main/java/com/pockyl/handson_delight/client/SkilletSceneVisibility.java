@@ -8,7 +8,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Keeps the skillet's baked block model out of chunk meshes while its Diegesis scene is active. */
+/** Keeps the skillet's baked block model out of chunk meshes while its Diegesis scene is active.
+ * The concurrent position set bridges the client render thread and asynchronous section compilation.
+ */
 public final class SkilletSceneVisibility {
     private static final Set<Long> ACTIVE = ConcurrentHashMap.newKeySet();
 
